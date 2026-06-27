@@ -1,0 +1,1470 @@
+<div class="dashboard-container">
+
+  <!-- ========================================================= -->
+  <!-- CABECERA -->
+  <!-- ========================================================= -->
+
+  <header class="dashboard-header">
+
+    <div class="header-title">
+
+      <h1>
+        Sistema Inteligente de Monitoreo de Hornos
+      </h1>
+
+      <p>
+        Industria Alimentaria · Producción de Tortillas
+      </p>
+
+    </div>
+
+    <div class="header-info">
+
+      <div class="endpoint-card">
+
+        <span class="label">
+          Actualización
+        </span>
+
+        <span class="value">
+          Cada {{ intervaloActualizacion / 1000 }} s
+        </span>
+
+      </div>
+
+    </div>
+
+  </header>
+
+
+  <!-- ========================================================= -->
+  <!-- BANNER DE CARGA -->
+  <!-- ========================================================= -->
+
+  @if (cargando()) {
+
+    <section class="banner loading">
+
+      <span class="icon">⏳</span>
+
+      <span>
+        Consultando información del horno...
+      </span>
+
+    </section>
+
+  }
+
+
+  <!-- ========================================================= -->
+  <!-- BANNER DE ERROR -->
+  <!-- ========================================================= -->
+
+  @if (errorMensaje()) {
+
+    <section class="banner error">
+
+      <span class="icon">⚠</span>
+
+      <div>
+
+        <strong>
+          Error de comunicación
+        </strong>
+
+        <p>
+
+          {{ errorMensaje() }}
+
+        </p>
+
+      </div>
+
+    </section>
+
+  }
+
+<!-- ========================================================= -->
+<!-- ESTADO DEL SISTEMA -->
+<!-- ========================================================= -->
+
+<section class="system-status-grid">
+
+  <!-- Backend -->
+
+  <article class="status-card">
+
+    <span class="status-icon">
+
+      @if (backendConectado()) {
+
+        🟢
+
+      } @else {
+
+        🔴
+
+      }
+
+    </span>
+
+    <div>
+
+      <h4>
+
+        Backend
+        <small>
+
+          {{ endpoint }}
+          
+        </small>
+
+      </h4>
+
+      <p>
+
+        @if (backendConectado()) {
+
+          Conectado
+
+        } @else {
+
+          Desconectado
+
+        }
+
+      </p>
+
+    </div>
+
+  </article>
+
+  <!-- Total de lecturas -->
+
+  <article class="status-card">
+
+    <span class="status-icon">
+
+      📊
+
+    </span>
+
+    <div>
+
+      <h4>
+
+        Lecturas almacenadas
+
+      </h4>
+
+      <p>
+
+        {{ cantidadLecturas() | number }}
+
+      </p>
+
+    </div>
+
+  </article>
+
+  <!-- Tiempo -->
+
+  <article class="status-card">
+
+    <span class="status-icon">
+
+      🕒
+
+    </span>
+
+    <div>
+
+      <h4>
+
+        Última lectura
+
+      </h4>
+
+      <p>
+
+        {{ tiempoDesdeUltimaLectura() }}
+
+      </p>
+
+    </div>
+
+  </article>
+
+</section>
+
+<!-- ========================================================= -->
+<!-- CONSULTA HISTÓRICA -->
+<!-- ========================================================= -->
+
+<section class="history-filter-card">
+
+  <div class="filter-header">
+
+    <h2>
+      Consulta histórica
+    </h2>
+
+    <p>
+      Consulta las lecturas almacenadas entre dos fechas o vuelve al monitoreo en tiempo real.
+    </p>
+
+  </div>
+
+  <div class="filter-form">
+
+    <div class="filter-field">
+
+      <label for="fechaInicio">
+        Fecha y hora inicial
+      </label>
+
+      <input
+        id="fechaInicio"
+        type="datetime-local"
+        [value]="fechaInicio()"
+        (input)="actualizarFechaInicio($any($event.target).value)">
+
+    </div>
+
+    <div class="filter-field">
+
+      <label for="fechaFin">
+        Fecha y hora final
+      </label>
+
+      <input
+        id="fechaFin"
+        type="datetime-local"
+        [value]="fechaFin()"
+        (input)="actualizarFechaFin($any($event.target).value)">
+
+    </div>
+
+    <div class="filter-buttons">
+
+      <button
+        class="btn primary"
+        (click)="consultarPorRango()">
+
+        🔍 Consultar
+
+      </button>
+
+      <button
+        class="btn secondary"
+        (click)="restablecerTiempoReal()">
+
+        ⟳ Tiempo real
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="filter-status">
+
+    @if (modoHistorico()) {
+
+      <span class="status history">
+
+        📚 Mostrando datos históricos
+
+      </span>
+
+    } @else {
+
+      <span class="status realtime">
+
+        📡 Monitoreo en tiempo real
+
+      </span>
+
+    }
+
+  </div>
+
+</section>
+
+<!-- ========================================================= -->
+<!-- REGISTRO MANUAL -->
+<!-- ========================================================= -->
+
+<section class="manual-register-card">
+
+  <div class="filter-header">
+
+    <h2>
+      Registro manual
+    </h2>
+
+    <p>
+      Permite registrar una lectura de temperatura y humedad sin depender del dispositivo IoT. Esta opción es útil para pruebas y demostraciones.
+    </p>
+
+  </div>
+
+  <div class="filter-form">
+
+    <!-- Temperatura -->
+
+    <div class="filter-field">
+
+      <label for="temperaturaManual">
+
+        Temperatura (°C)
+
+      </label>
+
+      <input
+
+        id="temperaturaManual"
+
+        type="number"
+
+        step="0.1"
+
+        placeholder="Ej. 92.5"
+
+        [value]="temperaturaManual()"
+
+        (input)="temperaturaManual.set($any($event.target).value)">
+
+    </div>
+
+    <!-- Humedad -->
+
+    <div class="filter-field">
+
+      <label for="humedadManual">
+
+        Humedad (%)
+
+      </label>
+
+      <input
+
+        id="humedadManual"
+
+        type="number"
+
+        step="0.1"
+
+        placeholder="Ej. 75"
+
+        [value]="humedadManual()"
+
+        (input)="humedadManual.set($any($event.target).value)">
+
+    </div>
+
+    <!-- Botón -->
+
+    <div class="filter-buttons">
+
+      <button
+
+        class="btn success"
+
+        [disabled]="registrando()"
+
+        (click)="registrarLecturaManual()">
+
+        @if (registrando()) {
+
+          ⏳ Registrando...
+
+        } @else {
+
+          ➕ Registrar lectura
+
+        }
+
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ========================================================= -->
+<!-- BANNER DE REGISTRO EXITOSO -->
+<!-- ========================================================= -->
+
+@if (mensajeRegistro()) {
+
+  <section class="banner success">
+  
+    <span class="icon">
+  
+      ✅
+  
+    </span>
+  
+    <div>
+  
+      <strong>
+  
+        {{ mensajeRegistro() }}
+  
+      </strong>
+  
+      @if (ultimaLecturaRegistrada()) {
+  
+        <div class="registro-detalle">
+  
+          <div>
+  
+            🌡
+  
+            <strong>Temperatura:</strong>
+  
+            {{ ultimaLecturaRegistrada()!.temperatura }}
+  
+            °C
+  
+          </div>
+  
+          <div>
+  
+            💧
+  
+            <strong>Humedad:</strong>
+  
+            {{ ultimaLecturaRegistrada()!.humedad }}
+  
+            %
+  
+          </div>
+  
+          <div>
+  
+            🕒
+  
+            {{ ultimaLecturaRegistrada()!.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}
+  
+          </div>
+  
+        </div>
+  
+      }
+  
+    </div>
+  
+  </section>
+  
+  }
+
+
+  <!-- ========================================================= -->
+  <!-- KPIs -->
+  <!-- ========================================================= -->
+
+  <section class="kpi-grid">
+
+    <!-- Temperatura -->
+
+    <article class="kpi-card">
+
+      <span class="kpi-title">
+        Temperatura Actual
+      </span>
+
+      <span class="kpi-value">
+
+        @if (temperaturaActual() !== null) {
+
+          {{ temperaturaActual() | number:'1.1-1' }} °C
+
+        } @else {
+
+          --
+
+        }
+
+      </span>
+
+      <span
+        class="kpi-status"
+        [ngClass]="estadoTemperatura().tipo">
+
+        {{ estadoTemperatura().texto }}
+
+      </span>
+
+    </article>
+
+
+    <!-- Humedad -->
+
+    <article class="kpi-card">
+
+      <span class="kpi-title">
+
+        Humedad Actual
+
+      </span>
+
+      <span class="kpi-value">
+
+        @if (humedadActual() !== null) {
+
+          {{ humedadActual() | number:'1.0-0' }} %
+
+        } @else {
+
+          --
+
+        }
+
+      </span>
+
+      <span
+        class="kpi-status"
+        [ngClass]="estadoHumedad().tipo">
+
+        {{ estadoHumedad().texto }}
+
+      </span>
+
+    </article>
+
+
+    <!-- Promedio Temperatura -->
+
+    <article class="kpi-card">
+
+      <span class="kpi-title">
+
+        Promedio Temperatura
+
+      </span>
+
+      <span class="kpi-value">
+
+        {{ indicadores().promedioTemperatura | number:'1.1-1' }}
+
+        °C
+
+      </span>
+
+      <span class="kpi-subtitle">
+
+        Histórico consultado
+
+      </span>
+
+    </article>
+
+
+    <!-- Promedio Humedad -->
+
+    <article class="kpi-card">
+
+      <span class="kpi-title">
+
+        Promedio Humedad
+
+      </span>
+
+      <span class="kpi-value">
+
+        {{ indicadores().promedioHumedad | number:'1.0-0' }}
+
+        %
+
+      </span>
+
+      <span class="kpi-subtitle">
+
+        Histórico consultado
+
+      </span>
+
+    </article>
+
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- PANEL PRINCIPAL DEL ESTADO -->
+  <!-- ========================================================= -->
+
+  <section
+    class="status-panel"
+    [ngClass]="estadoClase()">
+
+    <div class="status-header">
+
+      <div>
+
+        <span class="status-label">
+
+          Estado del horno
+
+        </span>
+
+        <h2>
+
+          {{ estadoGlobal().titulo }}
+
+        </h2>
+
+      </div>
+
+      <div class="status-indicator">
+
+        @switch (estadoGlobal().tipo) {
+
+          @case ('normal') {
+
+            <span class="emoji">
+              ✅
+            </span>
+
+          }
+
+          @case ('warning') {
+
+            <span class="emoji">
+              ⚠
+            </span>
+
+          }
+
+          @case ('alert') {
+
+            <span class="emoji">
+              🔥
+            </span>
+
+          }
+
+          @default {
+
+            <span class="emoji">
+              📡
+            </span>
+
+          }
+
+        }
+
+      </div>
+
+    </div>
+
+
+    <p class="status-description">
+
+      {{ estadoGlobal().descripcion }}
+
+    </p>
+
+
+    <div class="status-message">
+
+      {{ mensajePrincipal() }}
+
+    </div>
+
+
+    <div class="status-footer">
+
+      <div>
+
+        <span class="footer-label">
+
+          Última actualización
+
+        </span>
+
+        <strong>
+
+          {{ formatearFecha(ultimaActualizacion()) }}
+
+        </strong>
+
+      </div>
+
+      <div>
+
+        <span class="footer-label">
+
+          Registros recibidos
+
+        </span>
+
+        <strong>
+
+          {{ totalLecturas() }}
+
+        </strong>
+
+      </div>
+
+    </div>
+
+  </section>
+    <!-- ========================================================= -->
+  <!-- PANEL DE VISUALIZACIÓN -->
+  <!-- ========================================================= -->
+
+  <section class="visualization-grid">
+
+    <!-- ===================================================== -->
+    <!-- GAUGE -->
+    <!-- ===================================================== -->
+
+    <article class="card gauge-card">
+
+      <div class="card-header">
+
+        <h3>
+
+          Temperatura del Horno
+
+        </h3>
+
+        <span>
+
+          Última lectura
+
+        </span>
+
+      </div>
+
+      <div
+      #gaugeContainer
+      class="chart-container">
+    
+      @if (tieneLecturas()) {
+    
+        <ngx-charts-gauge
+    
+          [view]="gaugeChartView()"
+    
+          [results]="gaugeResults()"
+    
+          [scheme]="gaugeScheme()"
+    
+          [min]="gaugeMin"
+    
+          [max]="gaugeMax"
+    
+          [angleSpan]="240"
+    
+          [startAngle]="-120"
+    
+          [legend]="false"
+    
+          [animations]="true">
+    
+        </ngx-charts-gauge>
+    
+      } @else {
+    
+        <div class="empty-chart">
+    
+          @if (sinDatosHistoricos()) {
+    
+            <div class="empty-state">
+    
+              <div class="empty-icon">
+                📭
+              </div>
+    
+              <h3>
+                Sin resultados
+              </h3>
+    
+              <p>
+                No existen lecturas para el rango de fechas seleccionado.
+              </p>
+    
+            </div>
+    
+          } @else {
+    
+            <div class="empty-state">
+    
+              <div class="empty-icon">
+                📡
+              </div>
+    
+              <h3>
+                Sin datos disponibles
+              </h3>
+    
+              <p>
+                Esperando la llegada de nuevas lecturas desde el dispositivo IoT.
+              </p>
+    
+            </div>
+    
+          }
+    
+        </div>
+    
+      }
+    
+    </div>
+
+    </article>
+
+
+    <!-- ===================================================== -->
+    <!-- TARJETAS DE CLASIFICACIÓN -->
+    <!-- ===================================================== -->
+
+    <article class="card classification-card">
+
+      <div class="card-header">
+
+        <h3>
+
+          Clasificación de Variables
+
+        </h3>
+
+        <span>
+
+          Estado actual
+
+        </span>
+
+      </div>
+
+
+      <!-- Temperatura -->
+
+      <div
+        class="classification-item"
+        [ngClass]="estadoTemperatura().tipo">
+
+        <div>
+
+          <strong>
+
+            Temperatura
+
+          </strong>
+
+          <p>
+
+            {{ estadoTemperatura().texto }}
+
+          </p>
+
+        </div>
+
+        <div class="classification-value">
+
+          @if (temperaturaActual() !== null) {
+
+            {{ temperaturaActual() | number:'1.1-1' }}
+
+            °C
+
+          } @else {
+
+            --
+
+          }
+
+        </div>
+
+      </div>
+
+
+      <!-- Humedad -->
+
+      <div
+        class="classification-item"
+        [ngClass]="estadoHumedad().tipo">
+
+        <div>
+
+          <strong>
+
+            Humedad
+
+          </strong>
+
+          <p>
+
+            {{ estadoHumedad().texto }}
+
+          </p>
+
+        </div>
+
+        <div class="classification-value">
+
+          @if (humedadActual() !== null) {
+
+            {{ humedadActual() | number:'1.0-0' }}
+
+            %
+
+          } @else {
+
+            --
+
+          }
+
+        </div>
+
+      </div>
+
+
+      <!-- Rangos -->
+
+      <div class="ranges">
+
+        <h4>
+
+          Rangos Operativos
+
+        </h4>
+
+        <ul>
+
+          <li>
+
+            🌡 Temperatura óptima:
+            <strong>
+
+              90°C - 95°C
+
+            </strong>
+
+          </li>
+
+          <li>
+
+            💧 Humedad óptima:
+            <strong>
+
+              50% - 90%
+
+            </strong>
+
+          </li>
+
+        </ul>
+
+      </div>
+
+    </article>
+
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- GRÁFICA HISTÓRICA -->
+  <!-- ========================================================= -->
+
+  <section class="card chart-card">
+
+    <div class="card-header">
+
+      <div>
+
+        <h3>
+
+          Historial de Telemetría
+
+        </h3>
+
+        <span>
+
+          Evolución reciente de temperatura y humedad
+
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <div
+  #lineChartContainer
+  class="chart-container">
+
+  @if (tieneLecturas()) {
+
+    <ngx-charts-line-chart
+
+      [view]="lineChartView()"
+
+      [results]="chartData()"
+
+      [scheme]="lineChartScheme"
+
+      [legend]="showLegend"
+
+      [xAxis]="showXAxis"
+
+      [yAxis]="showYAxis"
+
+      [showXAxisLabel]="showXAxisLabel"
+
+      [showYAxisLabel]="showYAxisLabel"
+
+      [yAxisLabel]="yAxisLabel"
+
+      [gradient]="gradient"
+
+      [animations]="true"
+
+      [autoScale]="true"
+
+      [timeline]="false"
+
+      [showGridLines]="true">
+
+    </ngx-charts-line-chart>
+
+  } @else {
+
+    <div class="empty-chart">
+
+      @if (sinDatosHistoricos()) {
+
+        <div class="empty-state">
+
+          <div class="empty-icon">
+            📭
+          </div>
+
+          <h3>
+            Sin resultados
+          </h3>
+
+          <p>
+            No existen lecturas registradas para el rango de fechas seleccionado.
+          </p>
+
+        </div>
+
+      } @else {
+
+        <div class="empty-state">
+
+          <div class="empty-icon">
+            📈
+          </div>
+
+          <h3>
+            Sin datos históricos
+          </h3>
+
+          <p>
+            La gráfica se actualizará automáticamente cuando existan lecturas.
+          </p>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</div>
+
+
+    <!-- ===================================================== -->
+    <!-- LEYENDA -->
+    <!-- ===================================================== -->
+
+    <div class="chart-legend">
+
+      <div class="legend-item">
+
+        <span class="legend-color temperature">
+
+        </span>
+
+        <span>
+
+          Temperatura (°C)
+
+        </span>
+
+      </div>
+
+      <div class="legend-item">
+
+        <span class="legend-color humidity">
+
+        </span>
+
+        <span>
+
+          Humedad (%)
+
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- INFORMACIÓN DE RANGOS -->
+    <!-- ===================================================== -->
+
+    <div class="chart-info">
+
+      <div class="info-box">
+
+        <strong>
+
+          Temperatura
+
+        </strong>
+
+        <p>
+
+          Muy fría:
+          &lt; 90°C
+
+        </p>
+
+        <p>
+
+          Óptima:
+          90°C - 95°C
+
+        </p>
+
+        <p>
+
+          Alta:
+          &gt; 95°C
+
+        </p>
+
+      </div>
+
+      <div class="info-box">
+
+        <strong>
+
+          Humedad
+
+        </strong>
+
+        <p>
+
+          Muy seca:
+          &lt; 50%
+
+        </p>
+
+        <p>
+
+          Óptima:
+          50% - 90%
+
+        </p>
+
+        <p>
+
+          Muy húmeda:
+          &gt; 90%
+
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+  <!-- ========================================================= -->
+  <!-- HISTORIAL -->
+  <!-- ========================================================= -->
+
+  <section class="card history-card">
+
+    <div class="card-header">
+
+      <div>
+
+        <h3>
+
+          Historial de Lecturas
+
+        </h3>
+
+        <span>
+
+          Últimas mediciones registradas por el sistema
+
+        </span>
+
+      </div>
+
+      <div class="history-summary">
+
+        <span>
+
+          Total:
+
+          <strong>
+
+            {{ totalLecturas() }}
+
+          </strong>
+
+        </span>
+
+      </div>
+
+    </div>
+
+
+    @if (tieneLecturas()) {
+
+      <div class="table-responsive">
+
+        <table class="history-table">
+
+          <thead>
+
+            <tr>
+
+              <th>Fecha y hora</th>
+
+              <th>Temperatura</th>
+
+              <th>Humedad</th>
+
+              <th>Estado</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (lectura of historialOrdenado(); track lectura.fecha) {
+
+              <tr>
+
+                <td>
+
+                  {{ formatearFecha(lectura.fecha) }}
+
+                </td>
+
+                <td>
+
+                  {{ lectura.temperatura | number:'1.1-1' }}
+
+                  °C
+
+                </td>
+
+                <td>
+
+                  {{ lectura.humedad | number:'1.0-0' }}
+
+                  %
+
+                </td>
+
+                <td>
+
+                  <span
+
+                    class="table-status"
+
+                    [ngClass]="obtenerEstadoLectura(lectura)">
+
+                    {{ obtenerTextoEstado(lectura) }}
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    } @else {
+
+      <div class="empty-history">
+
+        <div class="empty-icon">
+
+          📋
+
+        </div>
+
+        <h3>
+
+          Sin registros
+
+        </h3>
+
+        <p>
+
+          Aún no existen lecturas almacenadas para mostrar en el historial.
+
+        </p>
+
+      </div>
+
+    }
+
+  </section>
+
+
+
+  <!-- ========================================================= -->
+  <!-- RESUMEN OPERACIONAL -->
+  <!-- ========================================================= -->
+
+  <section class="card operational-summary">
+
+    <div class="summary-item">
+
+      <span class="summary-label">
+
+        Estado actual
+
+      </span>
+
+      <strong>
+
+        {{ estadoGlobal().titulo }}
+
+      </strong>
+
+    </div>
+
+    <div class="summary-item">
+
+      <span class="summary-label">
+
+        Temperatura óptima
+
+      </span>
+
+      <strong>
+
+        90°C - 95°C
+
+      </strong>
+
+    </div>
+
+    <div class="summary-item">
+
+      <span class="summary-label">
+
+        Humedad óptima
+
+      </span>
+
+      <strong>
+
+        50% - 90%
+
+      </strong>
+
+    </div>
+
+    <div class="summary-item">
+
+      <span class="summary-label">
+
+        Última actualización
+
+      </span>
+
+      <strong>
+
+        {{ formatearFecha(ultimaActualizacion()) }}
+
+      </strong>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- ========================================================= -->
+  <!-- FOOTER -->
+  <!-- ========================================================= -->
+
+  <footer class="dashboard-footer">
+
+    <div class="footer-left">
+
+      <strong>
+
+        Sistema Inteligente de Monitoreo de Hornos
+
+      </strong>
+
+      <span>
+
+        Proyecto IoT · Industria Alimentaria
+
+      </span>
+
+    </div>
+
+    <div class="footer-center">
+
+      <strong>
+
+        CIPA Los Cibernéticos
+
+      </strong>
+
+      <span>
+
+       David Cifuentes Betancourt - Germán Gómez García - Angel David Gutiérrez Gil - Erika Marin Henao
+
+
+      </span>
+
+    </div>
+
+    <div class="footer-right">
+
+      <strong>
+        Universidad del Tolima
+
+      </strong>
+
+
+      <span>
+
+        Internet de las Cosas - Grupo 2
+
+      </span>
+
+    </div>
+
+  </footer>
+
+</div>
